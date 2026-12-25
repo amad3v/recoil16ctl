@@ -8,6 +8,21 @@ Releases up to 1.3.0 were made from the
 [recoil16](https://github.com/amad3v/recoil16) repository, where recoil16ctl
 and the drivers shared one version.
 
+## [1.6.0] - 2026-12-25
+
+### Added
+
+- `recoil16ctl ac-auto-boot [on|off]`: boot when the charger is connected.
+- `recoil16ctl usb-powershare [on|off]`: keep the USB ports powered while the
+  laptop is off or hibernating. The firmware turns it off again after a
+  power-off, so set it before each shutdown that needs it. The two can't be
+  on together. Both need recoil16 1.6.0; the status shows them when the
+  driver has them.
+
+### Changed
+
+- Building needs Rust 1.100 or newer (was 1.98). Dependencies updated.
+
 ## [1.5.0] - 2026-11-02
 
 ### Added
@@ -121,6 +136,7 @@ the UPower issue above breaks.
   keyboard locks and screen rotation, with man pages and shell completions.
 - DKMS packaging, Arch PKGBUILD, install scripts and a KDE shortcut for Sc.
 
+[1.6.0]: https://github.com/amad3v/recoil16ctl/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/amad3v/recoil16ctl/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/amad3v/recoil16ctl/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/amad3v/recoil16ctl/compare/v1.2.1...v1.3.0

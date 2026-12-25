@@ -49,19 +49,29 @@ impl fmt::Display for OnOff {
 }
 
 pub fn get(sys: &Sys, lock: Lock) -> Result<OnOff> {
-  match sys.read(&lock.attr())?.as_str() {
-    "1" => Ok(OnOff::On),
-    "0" => Ok(OnOff::Off),
-    other => bail!("unexpected value {other:?} in {}", lock.attr()),
-  }
+  read_switch(sys, &lock.attr())
 }
 
 pub fn set(sys: &Sys, lock: Lock, state: OnOff) -> Result<()> {
+  write_switch(sys, &lock.attr(), state)
+}
+
+/// Read a driver attribute that is "1" or "0".
+pub fn read_switch(sys: &Sys, attr: &str) -> Result<OnOff> {
+  match sys.read(attr)?.as_str() {
+    "1" => Ok(OnOff::On),
+    "0" => Ok(OnOff::Off),
+    other => bail!("unexpected value {other:?} in {attr}"),
+  }
+}
+
+/// Write "1" or "0" to a driver attribute.
+pub fn write_switch(sys: &Sys, attr: &str, state: OnOff) -> Result<()> {
   let value = match state {
     OnOff::On => "1",
     OnOff::Off => "0",
   };
-  sys.write_attr(&lock.attr(), value)
+  sys.write_attr(attr, value)
 }
 
 #[cfg(test)]

@@ -26,10 +26,8 @@ sudo scripts/install.sh
 ```
 
 Install the [recoil16](https://github.com/amad3v/recoil16) drivers too (most
-commands need them), then run `recoil16ctl check`.
-
-Upgrading from recoil16-dkms 1.3.0 or older: `yay -Syu` first (recoil16-dkms
-1.4.0 drops these files), then `yay -S recoil16ctl`.
+commands need them; `recoil16-dkms` brings in `recoil16ctl`), then run
+`recoil16ctl check`.
 
 ## Commands
 
@@ -54,6 +52,8 @@ sudo recoil16ctl profile performance       # low-power | balanced | performance 
 recoil16ctl keyboard                       # backlight level, Fn lock, Super key
 sudo recoil16ctl keyboard fn-lock on       # F1-F12 without Fn
 sudo recoil16ctl keyboard super-key off    # same as Fn+F2
+sudo recoil16ctl ac-auto-boot on           # boot when the charger is connected
+sudo recoil16ctl usb-powershare on         # USB ports stay powered while off or hibernating
 recoil16ctl screen                         # built-in panel orientation (KDE)
 recoil16ctl screen rotate                  # flip it 180°; run as your user, not sudo
 recoil16ctl completions zsh                # bash | zsh | fish | elvish | powershell
@@ -62,6 +62,11 @@ recoil16ctl completions zsh                # bash | zsh | fish | elvish | powers
 The AUR package installs the man page (`man recoil16ctl`) and the bash, zsh
 and fish completions. `profile` changes only the handler registered by
 `uniwill-laptop`, and power-profiles-daemon (the KDE/GNOME slider) follows it.
+
+`ac-auto-boot` and `usb-powershare` need recoil16 1.6.0 or newer. The driver
+doesn't support having both on, so `recoil16ctl` refuses to turn one on while
+the other is on. `ac-auto-boot` stays on across a power-off; the firmware turns
+`usb-powershare` off again, so set it before each shutdown that needs it.
 
 ## Usage examples
 

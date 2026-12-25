@@ -2,6 +2,7 @@
 //! recoil16 drivers (charge modes, battery health, lightbar, power profile, Fn/Super lock,
 //! screen rotation) and check NVIDIA GPU power, app offloading and battery draw.
 
+mod ac_usb;
 mod battery;
 mod check;
 mod check_power;
@@ -26,6 +27,7 @@ use anyhow::{Result, bail};
 use clap::{CommandFactory, Parser, Subcommand, ValueEnum};
 
 use crate::{
+  ac_usb::Feature,
   lightbar::Action,
   locks::{Lock, OnOff},
   profile::Profile,
@@ -79,6 +81,16 @@ enum Cmd {
   Keyboard {
     #[command(subcommand)]
     cmd: Option<KeyboardCmd>,
+  },
+  /// Boot when the charger is connected (not together with usb-powershare)
+  AcAutoBoot {
+    #[arg(value_enum)]
+    state: Option<OnOff>,
+  },
+  /// Keep the USB ports powered while the laptop is off or hibernating (off again at the next boot)
+  UsbPowershare {
+    #[arg(value_enum)]
+    state: Option<OnOff>,
   },
   /// Built-in screen orientation (KDE; run as your user, not sudo)
   Screen {
@@ -262,6 +274,8 @@ fn run(cli: Cli) -> Result<ExitCode> {
     Cmd::Keyboard {
       cmd: Some(KeyboardCmd::SuperKey { state }),
     } => lock_cmd(&sys, Lock::SuperKey, state),
+    Cmd::AcAutoBoot { state } => ac_usb_cmd(&sys, Feature::AcAutoBoot, state),
+    Cmd::UsbPowershare { state } => ac_usb_cmd(&sys, Feature::UsbPowershare, state),
     Cmd::Screen { cmd } => {
       let panel = match cmd {
         None => screen::current()?,
@@ -353,6 +367,14 @@ fn lock_cmd(sys: &Sys, lock: Lock, state: Option<OnOff>) -> Result<()> {
     locks::set(sys, lock, s)?;
   }
   println!("{}", locks::get(sys, lock)?);
+  Ok(())
+}
+
+fn ac_usb_cmd(sys: &Sys, feature: Feature, state: Option<OnOff>) -> Result<()> {
+  if let Some(s) = state {
+    ac_usb::set(sys, feature, s)?;
+  }
+  println!("{}", ac_usb::get(sys, feature)?);
   Ok(())
 }
 
@@ -476,6 +498,15 @@ fn status(sys: &Sys) {
     "super key",
     locks::get(sys, Lock::SuperKey).map(|s| s.to_string()),
   );
+  // only with recoil16 1.6.0 or newer; no line for older drivers
+  for (label, feature) in [
+    ("ac boot", Feature::AcAutoBoot),
+    ("usb power", Feature::UsbPowershare),
+  ] {
+    if let Some(state) = ac_usb::get_opt(sys, feature).transpose() {
+      line(label, state.map(|s| s.to_string()));
+    }
+  }
   line("gpu", gpu::find(sys).map(|g| g.summary()));
   line("sensors", sensors::fans_and_temps(sys));
 }

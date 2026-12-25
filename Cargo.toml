@@ -1,18 +1,18 @@
 [package]
 name = "recoil16ctl"
-version = "1.5.0"
+version = "1.6.0"
 edition = "2024"
-rust-version = "1.98"
+rust-version = "1.100"
 description = "Control the PCSpecialist Recoil 16 AMD extras: charge modes, battery health, lightbar, power profile, Fn/Super lock, screen rotation, NVIDIA GPU power and offload, battery draw"
 license = "GPL-2.0-only"
 repository = "https://github.com/amad3v/recoil16ctl"
 publish = false
 
 [dependencies]
-anyhow = { version = "1.0.104" }
-clap = { version = "4.6.7", features = ["derive"] }
-clap_complete ={version= "4.6.11"}
-clap_mangen = {version="0.3.3"}
+anyhow = { version = "1.0.105" }
+clap = { version = "4.6.10", features = ["derive"] }
+clap_complete ={version= "4.6.12"}
+clap_mangen = {version="0.3.4"}
 
 [lints.clippy]
 pedantic = { level = "warn", priority = -1 }

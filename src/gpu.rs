@@ -87,8 +87,7 @@ impl fmt::Display for Gpu {
     let d3 = self
       .d3
       .as_deref()
-      .map(|d| format!(", {}", d3_text(d)))
-      .unwrap_or_default();
+      .map_or_default(|d| format!(", {}", d3_text(d)));
     let model = self.model.as_deref().unwrap_or("NVIDIA GPU");
     write!(
       f,
@@ -109,8 +108,7 @@ impl fmt::Display for Gpu {
     let version = self.driver_version.as_deref().unwrap_or("?");
     let dynamic_pm = self
       .dynamic_pm
-      .map(|d| format!(", DynamicPowerManagement={d}"))
-      .unwrap_or_default();
+      .map_or_default(|d| format!(", DynamicPowerManagement={d}"));
     write!(
       f,
       "\n{}",

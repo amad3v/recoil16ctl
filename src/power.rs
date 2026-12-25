@@ -174,10 +174,7 @@ pub fn sample(sys: &Sys, names: &[String]) -> Result<Sample> {
   } else if batteries.iter().all(|b| b.status == "Full") {
     "Full".to_owned()
   } else {
-    batteries
-      .first()
-      .map(|b| b.status.clone())
-      .unwrap_or_default()
+    batteries.first().map_or_default(|b| b.status.clone())
   };
   Ok(Sample {
     batteries,

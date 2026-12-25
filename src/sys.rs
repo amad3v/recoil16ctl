@@ -216,7 +216,7 @@ mod tests {
     put(&root, "/d/a", "");
     let sys = Sys::with_root(&root);
     assert_eq!(sys.list("/d"), ["a", "b"]);
-    assert!(sys.list("/missing").is_empty());
+    assert_eq!(sys.list("/missing"), [] as [String; 0]);
   }
 
   #[test]
